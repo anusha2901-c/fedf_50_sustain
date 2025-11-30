@@ -1,0 +1,80 @@
+function CrudPage() {
+    const [items, setItems] = React.useState(() => {
+        return JSON.parse(localStorage.getItem("crudItems")) || [];
+    });
+
+    const [text, setText] = React.useState("");
+    const [editingIndex, setEditingIndex] = React.useState(null);
+
+    // Save to LocalStorage
+    function saveToStorage(updated) {
+        localStorage.setItem("crudItems", JSON.stringify(updated));
+        setItems(updated);
+    }
+
+    // Create
+    function addItem() {
+        if (text.trim() === "") return;
+        const updated = [...items, text];
+        saveToStorage(updated);
+        setText("");
+    }
+
+    // Delete
+    function deleteItem(index) {
+        const updated = items.filter((_, i) => i !== index);
+        saveToStorage(updated);
+    }
+
+    // Load for editing
+    function startEdit(index) {
+        setEditingIndex(index);
+        setText(items[index]);
+    }
+
+    // Update
+    function updateItem() {
+        const updated = [...items];
+        updated[editingIndex] = text;
+        saveToStorage(updated);
+
+        setEditingIndex(null);
+        setText("");
+    }
+
+    return (
+        <div className="page">
+            <h2>📝 Manage Projects (CRUD)</h2>
+
+            <input
+                type="text"
+                placeholder="Enter project name"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+            />
+
+            {editingIndex === null ? (
+                <button className="btn btn-primary" onClick={addItem}>
+                    Add Project
+                </button>
+            ) : (
+                <button className="btn btn-primary" onClick={updateItem}>
+                    Update Project
+                </button>
+            )}
+
+            <div>
+                {items.map((item, index) => (
+                    <div className="card" key={index} style={{display: "flex", justifyContent: "space-between"}}>
+                        <span>{item}</span>
+
+                        <div>
+                            <button className="btn" onClick={() => startEdit(index)}>Edit</button>
+                            <button className="btn" onClick={() => deleteItem(index)}>Delete</button>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}

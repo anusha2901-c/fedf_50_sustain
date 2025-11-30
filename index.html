@@ -1,0 +1,276 @@
+
+       <!DOCTYPE html>
+<html>
+<head>
+    <title>EcoLearn - Simple Website</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #e8f5e9;
+        }
+
+        header {
+            background: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px #0002;
+            position: sticky;
+            top: 0;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2d5a27;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            font-size: 16px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid #2d5a27;
+            background: white;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #2d5a27;
+            color: white;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 70px 20px;
+        }
+
+        .page {
+            padding: 20px;
+            display: none;
+        }
+
+        .card, .stat {
+            background: white;
+            padding: 16px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px #0002;
+        }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: #0005;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            width: 300px;
+            border-radius: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: -5px;
+            margin-bottom: 8px;
+        }
+
+        #home { display: block; } /* Default visible */
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="logo">EcoLearn</div>
+
+    <nav>
+        <button onclick="navigate('home')">Home</button>
+        <button onclick="navigateProtected('lessons')">Lessons</button>
+        <button onclick="navigateProtected('projects')">Projects</button>
+        <button onclick="navigateProtected('progress')">Progress</button>
+    </nav>
+
+    <div>
+        <button class="btn" id="loginBtn" onclick="openLogin()">Login</button>
+        <button class="btn btn-primary" id="registerBtn" onclick="openRegister()">Register</button>
+        <button class="btn" id="logoutBtn" style="display:none;" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<!-- HOME PAGE -->
+<div id="home" class="page hero">
+    <h1>Learn to Live Sustainably 🌍</h1>
+    <p>Simple lessons, eco projects, and personal progress tracking.</p>
+</div>
+
+<!-- LESSONS -->
+<div id="lessons" class="page">
+    <h2>📚 Lessons</h2>
+    <div class="card">Renewable Energy Basics</div>
+    <div class="card">Waste Management</div>
+    <div class="card">Eco-Friendly Living</div>
+</div>
+
+<!-- PROJECTS -->
+<div id="projects" class="page">
+    <h2>🔬 Projects</h2>
+    <div class="card">Solar Phone Charger</div>
+    <div class="card">Home Compost System</div>
+    <div class="card">Water Conservation Audit</div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress" class="page">
+    <h2>📈 Your Progress</h2>
+    <div class="stat">Lessons Completed: 12</div>
+    <div class="stat">Projects Completed: 5</div>
+    <div class="stat">Points: 850</div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+    <div class="modal-content">
+        <h3>Login</h3>
+
+        <div id="loginError" class="error"></div>
+
+        <input id="loginEmail" type="email" placeholder="Email">
+        <input id="loginPass" type="password" placeholder="Password">
+
+        <button class="btn btn-primary" onclick="login()">Login</button>
+        <button class="btn" onclick="closeLogin()">Close</button>
+    </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal" id="registerModal">
+    <div class="modal-content">
+        <h3>Create Account</h3>
+
+        <div id="registerError" class="error"></div>
+
+        <input id="regEmail" type="email" placeholder="Email">
+        <input id="regPass" type="password" placeholder="Password">
+
+        <button class="btn btn-primary" onclick="register()">Register</button>
+        <button class="btn" onclick="closeRegister()">Close</button>
+    </div>
+</div>
+
+<script>
+
+    let currentUser = null;
+
+    function navigate(page) {
+        document.querySelectorAll(".page").forEach(p => p.style.display = "none");
+        document.getElementById(page).style.display = "block";
+    }
+
+    function navigateProtected(page) {
+        if (!currentUser) {
+            openLogin();
+            return;
+        }
+        navigate(page);
+    }
+
+    function openLogin() {
+        document.getElementById("loginModal").style.display = "flex";
+        document.getElementById("loginError").innerText = "";
+    }
+
+    function closeLogin() {
+        document.getElementById("loginModal").style.display = "none";
+    }
+
+    function openRegister() {
+        document.getElementById("registerModal").style.display = "flex";
+        document.getElementById("registerError").innerText = "";
+    }
+
+    function closeRegister() {
+        document.getElementById("registerModal").style.display = "none";
+    }
+
+    function login() {
+        let email = document.getElementById("loginEmail").value;
+        let pass = document.getElementById("loginPass").value;
+
+        if (email === "" || pass === "") {
+            document.getElementById("loginError").innerText = "Please fill all fields.";
+            return;
+        }
+
+        // Simple fixed credentials
+        if (email === "admin@gmail.com" && pass === "admin123") {
+            currentUser = { email };
+            updateUI();
+            closeLogin();
+            navigate("lessons");
+        } else {
+            document.getElementById("loginError").innerText = "Please enter valid email or password.";
+        }
+    }
+
+    function register() {
+        let email = document.getElementById("regEmail").value;
+        let pass = document.getElementById("regPass").value;
+
+        if (email === "" || pass === "") {
+            document.getElementById("registerError").innerText = "Please fill all fields.";
+            return;
+        }
+
+        currentUser = { email };
+        updateUI();
+        closeRegister();
+        navigate("lessons");
+    }
+
+    function logout() {
+        currentUser = null;
+        updateUI();
+        navigate("home");
+    }
+
+    function updateUI() {
+        if (currentUser) {
+            document.getElementById("loginBtn").style.display = "none";
+            document.getElementById("registerBtn").style.display = "none";
+            document.getElementById("logoutBtn").style.display = "inline-block";
+        } else {
+            document.getElementById("loginBtn").style.display = "inline-block";
+            document.getElementById("registerBtn").style.display = "inline-block";
+            document.getElementById("logoutBtn").style.display = "none";
+        }
+    }
+
+</script>
+
+</body>
+</html>
